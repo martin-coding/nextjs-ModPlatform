@@ -108,10 +108,10 @@ export const generatePagination = (currentPage: number, totalPages: number) => {
 }
 
 // TODO: Does /games make sense?
-export const getImageUrl = (image: string): string => {
+export const getImageUrl = (image: string): string | null => {
   // This function is only for game images
   const imageSrc = image
     ? `http://localhost:8333/modplatform/images/games${image}`
-    : "/game.png"
+    : null
   return imageSrc
 }

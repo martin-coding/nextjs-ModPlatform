@@ -11,7 +11,7 @@ import {
 import { Spinner } from "@/components/ui/spinner"
 import { gameSearchParams } from "@/lib/searchParams"
 
-export function Search() {
+export function Search({ results }: { results: number }) {
   const [isLoading, startTransition] = useTransition()
 
   const [query, setQuery] = useQueryState(
@@ -41,7 +41,7 @@ export function Search() {
       </InputGroupAddon>
 
       <InputGroupAddon align="inline-end">
-        {isLoading && <Spinner />}
+        {isLoading ? <Spinner /> : <>{results} results</>}
       </InputGroupAddon>
     </InputGroup>
   )

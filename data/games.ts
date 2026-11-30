@@ -79,7 +79,7 @@ export async function fetchFilteredGames(
     OFFSET ${offset}
   `)
 
-  const totalCount = await prisma.game.count({
+  const count = await prisma.game.count({
     where: {
       name: {
         contains: query,
@@ -90,7 +90,7 @@ export async function fetchFilteredGames(
 
   return {
     games,
-    totalPages: Math.ceil(totalCount / amount),
+    count,
   }
 }
 

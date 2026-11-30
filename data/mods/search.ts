@@ -6,8 +6,6 @@ import { cache } from "react"
 import { auth } from "@/lib/auth"
 import { headers } from "next/headers"
 
-const ITEMS_PER_PAGE = 15
-
 const modCardInclude = {
   game: true,
   user: {
@@ -33,36 +31,61 @@ export type ModCardMod = Prisma.ModGetPayload<{
 }>
 
 export async function fetchFilteredMods(
+  gameId: string,
   query: string,
   currentPage: number,
-  filterCategories: string[],
   sort: string,
-  gameId: string
+  dir: string,
+  filterCategories: string[],
+  includedTags: string[],
+  excludedTags: string[],
+  timeRange: string,
+  perPage: number
 ) {
-  const offset = (currentPage - 1) * ITEMS_PER_PAGE
+  const offset = (currentPage - 1) * perPage
+  const direction: Prisma.SortOrder = dir === "asc" ? "asc" : "desc"
 
   let orderBy: Prisma.ModOrderByWithRelationInput
 
   switch (sort) {
     case "updated":
-      orderBy = { updatedAt: "desc" }
+      orderBy = { updatedAt: direction }
       break
-    case "added":
-      orderBy = { createdAt: "desc" }
+    case "published":
+      orderBy = { createdAt: direction }
       break
     case "likes":
-      orderBy = { likesCount: "desc" }
+      orderBy = { likesCount: direction }
       break
-    case "downloads":
-      orderBy = { uniqueDownloads: "desc" }
+    case "uniqueDownloads":
+      orderBy = { uniqueDownloads: direction }
       break
     case "name":
     default:
-      orderBy = { title: "asc" }
+      orderBy = { title: direction }
+  }
+
+  // Time range filter
+  const now = new Date()
+  const createdAt = new Date(now)
+
+  switch (timeRange) {
+    case "year":
+      createdAt.setFullYear(now.getFullYear() - 1)
+      break
+    case "month":
+      createdAt.setMonth(now.getMonth() - 1)
+      break
+    case "week":
+      createdAt.setDate(now.getDate() - 7)
+      break
+    case "all":
+    default:
+      break
   }
 
   // reuse same where so page count matches filters
-  const where = {
+  const where: Prisma.ModWhereInput = {
     gameId,
     status: ModStatus.PUBLISHED,
     AND: [
@@ -71,14 +94,14 @@ export async function fetchFilteredMods(
           {
             title: {
               contains: query,
-              mode: "insensitive" as const,
+              mode: "insensitive",
             },
           },
           {
             user: {
               username: {
                 contains: query,
-                mode: "insensitive" as const,
+                mode: "insensitive",
               },
             },
           },
@@ -95,6 +118,42 @@ export async function fetchFilteredMods(
             },
           ]
         : []),
+      ...(includedTags.length > 0
+        ? [
+            {
+              tags: {
+                some: {
+                  slug: {
+                    in: includedTags,
+                  },
+                },
+              },
+            },
+          ]
+        : []),
+      ...(excludedTags.length > 0
+        ? [
+            {
+              tags: {
+                none: {
+                  slug: {
+                    in: excludedTags,
+                  },
+                },
+              },
+            },
+          ]
+        : []),
+      ...(timeRange !== "all"
+        ? [
+            {
+              createdAt: {
+                gte: createdAt,
+                lte: now,
+              },
+            },
+          ]
+        : []),
     ],
   }
 
@@ -103,7 +162,7 @@ export async function fetchFilteredMods(
       where,
       orderBy,
       skip: offset,
-      take: ITEMS_PER_PAGE,
+      take: perPage,
       include: modCardInclude,
     })
 
@@ -113,7 +172,7 @@ export async function fetchFilteredMods(
 
     return {
       mods,
-      totalPages: Math.ceil(count / ITEMS_PER_PAGE),
+      count,
     }
   } catch (error) {
     console.error("Database Error:", error)

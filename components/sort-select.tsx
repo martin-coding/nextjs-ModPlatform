@@ -9,13 +9,15 @@ type Option = {
 }
 
 export function SortSelect({
+  urlKey,
   options,
   defaultValue,
 }: {
+  urlKey: string
   options: Option[]
   defaultValue: string
 }) {
-  const [sort, setSort] = useQueryState("sort", {
+  const [selected, setSelected] = useQueryState(urlKey, {
     defaultValue,
     shallow: false,
   })
@@ -23,8 +25,8 @@ export function SortSelect({
   return (
     <NativeSelect
       className="shrink-0"
-      value={sort}
-      onChange={(e) => setSort(e.target.value)}
+      value={selected}
+      onChange={(e) => setSelected(e.target.value)}
     >
       {options.map((opt) => (
         <NativeSelectOption key={opt.value} value={opt.value}>

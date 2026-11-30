@@ -20,25 +20,32 @@ export default async function Page({
   params: Promise<{ game: string }>
   searchParams: Promise<SearchParams>
 }) {
+  const MODS_PER_PAGE = 15
   const { game } = await params
   const gameObject = await fetchGameBySlug(game)
   if (!gameObject) notFound()
 
-  const { query, page, category, sort } =
+  const { query, page, sort, dir, category, tag, excludedTag, timeRange } =
     await loadModSearchParams(searchParams)
 
   const gameCategories = await fetchGameCategories(gameObject.id)
-  const { mods, totalPages } = await fetchFilteredMods(
+  const { mods, count } = await fetchFilteredMods(
+    gameObject.id,
     query,
     page,
-    category,
     sort,
-    gameObject.id
+    dir,
+    category,
+    tag,
+    excludedTag,
+    timeRange,
+    MODS_PER_PAGE
   )
+  const totalPages = Math.ceil(count / MODS_PER_PAGE)
 
   const tagList = await fetchTags()
 
-  const imageSrc = getImageUrl(gameObject.coverImage)
+  const imageSrc = getImageUrl(gameObject.coverImage) ?? "/game.webp"
 
   return (
     <section className="px-6 py-6">
@@ -82,18 +89,28 @@ export default async function Page({
         {/* Content Right */}
         <div className="flex w-full flex-col gap-8">
           {/* Top Controls */}
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
-            <Search />
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+            <Search results={count} />
 
             <SortSelect
+              urlKey="sort"
               options={[
-                { label: "Name", value: "name" },
-                { label: "Downloads", value: "downloads" },
+                { label: "Mod Name", value: "name" },
+                { label: "Unique Downloads", value: "uniqueDownloads" },
                 { label: "Likes", value: "likes" },
-                { label: "Last Added", value: "added" },
+                { label: "Date Published", value: "published" },
                 { label: "Last Updated", value: "updated" },
               ]}
-              defaultValue="name"
+              defaultValue="likes"
+            />
+
+            <SortSelect
+              urlKey="dir"
+              options={[
+                { label: "Asc", value: "asc" },
+                { label: "Desc", value: "desc" },
+              ]}
+              defaultValue="desc"
             />
           </div>
 

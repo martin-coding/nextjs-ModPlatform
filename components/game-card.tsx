@@ -6,7 +6,7 @@ import { formatCompactNumber, getImageUrl } from "@/lib/utils"
 
 export default function GameCard({ game }: { game: GameWithStats }) {
   const url = `/games/${game.slug}/mods`
-  const imageSrc = getImageUrl(game.coverImage)
+  const imageSrc = getImageUrl(game.coverImage) ?? "/game.png"
 
   return (
     <div className="flex flex-col gap-1 overflow-hidden transition-all duration-300 hover:-translate-y-1">

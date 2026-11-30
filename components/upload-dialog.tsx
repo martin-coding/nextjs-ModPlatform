@@ -37,6 +37,7 @@ import { ShareIcon, InfoIcon } from "lucide-react"
 import Image from "next/image"
 import { searchGames } from "@/actions/games"
 import { useEffect, useState } from "react"
+import { getImageUrl } from "@/lib/utils"
 
 export function UploadDialog() {
   const [games, setGames] = useState<
@@ -151,7 +152,7 @@ export function UploadDialog() {
                         <Item size="xs" className="p-0">
                           <ItemContent className="flex flex-row items-center">
                             <Image
-                              src={game?.iconImage ?? "/36x36.png"}
+                              src={getImageUrl(game.iconImage) ?? "/36x36.png"}
                               alt={game.name}
                               width={36}
                               height={36}

@@ -11,10 +11,18 @@ type PageProps = {
   searchParams: Promise<SearchParams>
 }
 
+const GAMES_PER_PAGE = 21
+
 export default async function GamesPage({ searchParams }: PageProps) {
   const { query, sort, page } = await loadGameSearchParams(searchParams)
 
-  const { games, totalPages } = await fetchFilteredGames(query, page, sort, 14)
+  const { games, count } = await fetchFilteredGames(
+    query,
+    page,
+    sort,
+    GAMES_PER_PAGE
+  )
+  const totalPages = Math.ceil(count / GAMES_PER_PAGE)
 
   return (
     <section className="flex flex-col gap-8 px-6 py-6 text-center">
@@ -25,9 +33,10 @@ export default async function GamesPage({ searchParams }: PageProps) {
       </h1>
 
       <div className="flex flex-row items-center gap-8">
-        <Search />
+        <Search results={count} />
 
         <SortSelect
+          urlKey="sort"
           options={[
             { label: "Mods", value: "mods" },
             { label: "Downloads", value: "downloads" },
